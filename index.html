@@ -162,8 +162,8 @@ input{min-width:0}button{cursor:pointer;background:#344b39;border-color:#59745e;
 <button id="playDeckTop">山札の一番上を表向きで場に出す</button>
 </div>
 <div class="small muted">手札には「山札から1枚引く」でカードを追加できます。</div>
-<div class="panel playerarea hidden" id="spectatorHandPanel"><b>両プレイヤーの手札（観戦）</b><div class="zone handzone" id="spectatorP0Hand"><h3>プレイヤー1の手札</h3><div class="cards"></div></div><div class="zone handzone" id="spectatorP1Hand"><h3>プレイヤー2の手札</h3><div class="cards"></div></div></div>
 </div>
+<div class="panel playerarea hidden" id="spectatorHandPanel"><b>両プレイヤーの手札（観戦）</b><div class="zone handzone" id="spectatorP0Hand"><h3>プレイヤー1の手札</h3><div class="cards"></div></div><div class="zone handzone" id="spectatorP1Hand"><h3>プレイヤー2の手札</h3><div class="cards"></div></div></div>
 
 </section>
 </main>
@@ -261,8 +261,8 @@ function enterGame(){
  $("coin").title=mySlot===0?"部屋を作成したプレイヤーのみ操作できます":"先攻・後攻の決定は部屋を作成したプレイヤーのみ操作できます";
  arrangeBattleZones();
  cleanup();
- unsub.push(onValue(roomRef("players"),s=>{const players=s.val()||{};const p=Object.values(players).sort((a,b)=>a.slot-b.slot);$("p0name").textContent=p.find(x=>x.slot===0)?.name||"プレイヤー1";$("p1name").textContent=p.find(x=>x.slot===1)?.name||"参加待ち";if(isSpectator){for(let slot=0;slot<2;slot++){const entry=Object.entries(players).find(([playerUid,player])=>player.slot===slot);const playerUid=entry?.[0]||null;if(playerUid!==spectatorHandUids[slot]){spectatorHandUids[slot]=playerUid;if(playerUid){unsub.push(onValue(roomRef("privateHands/"+playerUid),handSnap=>{spectatorHands[slot]=asCardArray(handSnap.val());renderSpectatorHands();}));}else{spectatorHands[slot]=[];renderSpectatorHands();}}}}}));
- unsub.push(onValue(roomRef("board"),s=>{roomData=s.val()||blankBoard();render();}));
+ unsub.push(onValue(roomRef("players"),s=>{const players=s.val()||{};const p=Object.values(players).sort((a,b)=>a.slot-b.slot);$("p0name").textContent=p.find(x=>x.slot===0)?.name||"プレイヤー1";$("p1name").textContent=p.find(x=>x.slot===1)?.name||"参加待ち";if(isSpectator){for(let slot=0;slot<2;slot++){const entry=Object.entries(players).find(([playerUid,player])=>player.slot===slot);const playerUid=entry?.[0]||null;if(playerUid!==spectatorHandUids[slot]){spectatorHandUids[slot]=playerUid;if(playerUid){unsub.push(onValue(roomRef("privateHands/"+playerUid),handSnap=>{spectatorHands[slot]=asCardArray(handSnap.val());renderSpectatorHands();},e=>{console.error("観戦手札の読み込みに失敗",e);$("status").textContent="手札の閲覧権限がありません";}));}else{spectatorHands[slot]=[];renderSpectatorHands();}}}}}));
+ unsub.push(onValue(roomRef("board"),s=>{roomData=s.val()||blankBoard();render();if(isSpectator)$("status").textContent="観戦中・盤面同期済み";},e=>{console.error("観戦盤面の読み込みに失敗",e);$("status").textContent="観戦データ読込エラー";if(isSpectator)alert("盤面を読み込めませんでした。FirebaseのRealtime Databaseルールで rooms/{ルームID}/board の読み取りが許可されているか確認してください。\n"+(e?.message||""));}));
  if(isSpectator){
   $("draw").hidden=true;
  }else{
